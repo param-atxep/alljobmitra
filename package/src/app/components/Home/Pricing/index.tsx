@@ -38,18 +38,17 @@ const Pricing = () => {
   }
 
   return (
-    <section id='pricing' className='scroll-mt-12'>
+    <section id='how-it-works' className='scroll-mt-12'>
       <div className='container'>
         <div className='text-center'>
-          <h2>Choose the Plan That Fits You Best</h2>
+          <h2>Choose Your Role & Join the Community</h2>
           <p className='text-lg font-normal max-w-lg mx-auto my-6'>
-            Explore pricing that aligns with your goals and delivers measurable
-            results.
+            Whether you need services or want to earn money, ALL JOB MITRA is free to join. 
+            Start connecting with opportunities today.
           </p>
         </div>
-        {/* toggle button */}
-        {/* Yearly/Monthly Toggle Buttons */}
-        <div className='mb-8'>
+        {/* toggle button - hidden for job marketplace */}
+        <div className='mb-8 hidden'>
           <div className='flex justify-center'>
             <div className='bg-secondary dark:bg-darklight flex p-2 rounded-lg'>
               <button
@@ -75,13 +74,12 @@ const Pricing = () => {
         </div>
         {/* grid layout */}
         <div className='grid lg:grid-cols-3 md:grid-cols-2 grid-cols-1 gap-6'>
-          {/* card-1 */}
+          {/* promo card */}
           <div className='bg-primary rounded-lg lg:col-span-1 md:col-span-2'>
             <div className='flex lg:flex-col sm:flex-row flex-col justify-between w-full h-full'>
               <div className='pl-8 pr-2.5 pt-14'>
                 <h3 className='lg:max-w-xs leading-10'>
-                  Choosing yearly plan gives you{' '}
-                  <span className='font-bold'> big 35% discount </span>
+                  Join <span className='font-bold'>FREE</span> and start earning or finding services today!
                 </h3>
               </div>
               <div>

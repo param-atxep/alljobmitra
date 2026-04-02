@@ -66,16 +66,16 @@ const Project = () => {
   }
 
   return (
-    <div id='project' className='scroll-mt-12'>
+    <div id='jobs' className='scroll-mt-12'>
       <section className='bg-secondary dark:bg-darklight overflow-hidden'>
         <div className='container relative'>
           <div className='mb-4'>
-            <h2 className='text-center'>Popular Projects</h2>
+            <h2 className='text-center'>Popular Service Categories</h2>
           </div>
           <div className='md:max-w-45 mx-auto mb-8'>
             <p className='text-xl font-normal text-center leading-8'>
-              Presenting Next-Generation Designs and Solutions. Create,
-              Innovate, and Elevate.
+              Browse our most popular service categories. Find skilled professionals 
+              ready to help with your next project.
             </p>
           </div>
           {/* slider */}

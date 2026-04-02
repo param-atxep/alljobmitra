@@ -27,13 +27,13 @@ const Category = () => {
   }, [])
 
   return (
-    <section id='categories' className='scroll-mt-12'>
+    <section id='howitworks' className='scroll-mt-12'>
       <div className='container'>
         <div className='text-center'>
-          <h2>Discover What We Can Do</h2>
+          <h2>Browse Our Service Categories</h2>
           <p className='text-lg font-normal max-w-md mx-auto my-6'>
-            Dive into our categories to find tailored services that drive
-            results.
+            Explore all available service categories and find the right professional 
+            for your needs.
           </p>
         </div>
         {/* grid layout */}

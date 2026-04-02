@@ -26,13 +26,13 @@ const Specialize = () => {
   }, [])
 
   return (
-    <section id='expertise' className='scroll-mt-12'>
+    <section id='services' className='scroll-mt-12'>
       <div className='container'>
         <div className='text-center mb-8'>
-          <h2 className='mb-6'>Our Expertise</h2>
+          <h2 className='mb-6'>Our Service Categories</h2>
           <p className='text-lg font-normal max-w-2xl mx-auto'>
-            Our team crafts creative strategies that elevate your brand, engage
-            your audience, and drive results.
+            ALL JOB MITRA connects you with professionals across multiple service 
+            categories. From repairs to renovations, we have trusted experts ready to help.
           </p>
         </div>
         {/*  */}

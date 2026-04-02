@@ -48,17 +48,21 @@ const Hero = () => {
             <div className='lg:col-span-7 col-span-1'>
               <div className='flex flex-col lg:items-start items-center gap-12'>
                 <h1 className='lg:text-start text-center max-w-lg'>
-                  Design Portfolio A Journey in Art & Innovation
+                  Find Trusted Service Professionals Near You
                 </h1>
+                <p className='text-lg font-normal max-w-md lg:text-start text-center'>
+                  Post your service needs and connect with verified professionals. 
+                  From plumbing to painting, find the right expert instantly.
+                </p>
                 <div className='flex item-center gap-5'>
-                  <Link href={'/#project'}>
+                  <Link href={'/auth/signup?role=customer'}>
                     <button className='px-12 py-3 font-medium text-white border rounded-lg border-primary bg-primary hover:bg-transparent hover:text-primary hover:cursor-pointer duration-300'>
-                      Explore
+                      Find Services
                     </button>
                   </Link>
-                  <Link href={'/#categories'}>
+                  <Link href={'/auth/signup?role=worker'}>
                     <button className='px-12 py-3 font-medium text-primary border rounded-lg border-primary bg-transparent hover:bg-primary hover:text-white hover:cursor-pointer duration-300'>
-                      Create
+                      Earn Money
                     </button>
                   </Link>
                 </div>

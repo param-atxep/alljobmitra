@@ -96,7 +96,10 @@ const Review = () => {
     <section className='bg-secondary dark:bg-darklight'>
       <div className='container'>
         <div className='mb-10 text-center'>
-          <h2>Client Reviews</h2>
+          <h2>Customer & Worker Reviews</h2>
+          <p className='text-lg font-normal max-w-2xl mx-auto mt-4'>
+            See what customers and professionals say about their experience with ALL JOB MITRA
+          </p>
         </div>
         {/* slider */}
         <Slider {...settings}>

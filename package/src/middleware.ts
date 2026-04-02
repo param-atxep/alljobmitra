@@ -1,8 +1,6 @@
-import { auth } from '@/auth'
 import { NextRequest, NextResponse } from 'next/server'
 
-export async function middleware(request: NextRequest) {
-  const session = await auth()
+export function middleware(request: NextRequest) {
   const pathname = request.nextUrl.pathname
 
   // Public routes that don't require authentication
@@ -30,21 +28,15 @@ export async function middleware(request: NextRequest) {
     pathname.startsWith(route)
   )
 
-  // Check if current route is public
-  const isPublicRoute = publicRoutes.some(
-    (route) => pathname === route || pathname.startsWith(route)
-  )
+  // Check session from cookie
+  const sessionCookie = request.cookies.get('authjs.session-token')?.value ||
+                        request.cookies.get('next-auth.session-token')?.value
 
   // If trying to access protected route without session, redirect to login
-  if (isProtectedRoute && !session) {
+  if (isProtectedRoute && !sessionCookie) {
     const loginUrl = new URL('/auth/login', request.url)
     loginUrl.searchParams.set('callbackUrl', pathname)
     return NextResponse.redirect(loginUrl)
-  }
-
-  // If logged in and trying to access auth pages, redirect to dashboard
-  if (session && (pathname.startsWith('/auth/login') || pathname.startsWith('/auth/signup'))) {
-    return NextResponse.redirect(new URL('/dashboard', request.url))
   }
 
   return NextResponse.next()

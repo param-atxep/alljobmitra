@@ -27,74 +27,74 @@ const HeroData: HeroType[] = [
 
 const NavLinkData: NavLinkType[] = [
   {
-    label: 'Projects',
-    href: '/#project',
+    label: 'Available Jobs',
+    href: '/#jobs',
   },
   {
-    label: 'Expertise',
-    href: '/#expertise',
+    label: 'Top Workers',
+    href: '/#workers',
   },
   {
-    label: 'Pricing',
-    href: '/#pricing',
+    label: 'Services',
+    href: '/#services',
   },
   {
-    label: 'Categories',
-    href: '/#categories',
+    label: 'How It Works',
+    href: '/#howitworks',
   },
 ]
 
 const ProjectData: ProjectType[] = [
   {
-    coverImg: '/images/project/blogforge.webp',
-    name: 'Blog Forge',
+    coverImg: '/images/project/plumbing.webp',
+    name: 'Plumbing Services',
   },
   {
-    coverImg: '/images/project/gleamer.webp',
-    name: 'Gleamer',
+    coverImg: '/images/project/electrical.webp',
+    name: 'Electrical Work',
   },
   {
-    coverImg: '/images/project/learnaxis.webp',
-    name: 'Learnaxis',
+    coverImg: '/images/project/carpentry.webp',
+    name: 'Carpentry & Repair',
   },
   {
-    coverImg: '/images/project/studiova.webp',
-    name: 'Studiova',
+    coverImg: '/images/project/cleaning.webp',
+    name: 'Cleaning Services',
   },
   {
-    coverImg: '/images/project/homely.webp',
-    name: 'Homely',
+    coverImg: '/images/project/painting.webp',
+    name: 'Painting & Renovation',
   },
   {
-    coverImg: '/images/project/awake.webp',
-    name: 'Awake',
+    coverImg: '/images/project/ac-repair.webp',
+    name: 'AC & Refrigeration',
   },
   {
-    coverImg: '/images/project/endeavor.webp',
-    name: 'Endeavor',
+    coverImg: '/images/project/landscaping.webp',
+    name: 'Landscaping',
   },
 ]
 
 const RecordData: RecordType[] = [
   {
     imgSrc: '/images/records/star.svg',
-    digit: '4.9 Rating',
-    desc: 'Rated by 3,500+ clients on Google and Clutch platforms',
+    digit: '4.8 Rating',
+    desc: 'Rated by 500+ customers across Pune region',
   },
   {
     imgSrc: '/images/records/user.svg',
-    digit: '3,500+ Clients',
-    desc: 'Trusted by global brands for design and digital solutions',
+    digit: '250+ Workers',
+    desc: 'Verified and trusted service professionals in your area',
   },
   {
     imgSrc: '/images/records/cart.svg',
-    digit: '$45M+ Revenue',
-    desc: 'Generated through websites, apps, and marketing globally',
+    digit: '1000+ Jobs',
+    desc: 'Successfully completed projects with customer satisfaction',
   },
   {
     imgSrc: '/images/records/star.svg',
-    digit: '500+ Projects',
-    desc: 'Delivered websites, branding, and full digital experiences worldwide',
+    digit: '24/7 Support',
+    desc: 'Round-the-clock customer support and job assistance',
   },
 ];
 
@@ -102,110 +102,110 @@ const RecordData: RecordType[] = [
 const ReviewData: ReviewType[] = [
   {
     imgSrc: '/images/review/daniel.webp',
-    name: 'Daniel Reid',
-    rating: 4.2,
-    desc: 'ALL JOB MITRA nailed our website redesign. Clean layout, fast loading, and mobile-friendly. Highly recommended!',
+    name: 'Rajesh Sharma',
+    rating: 4.9,
+    desc: 'ALL JOB MITRA connected me with an excellent plumber. Professional, punctual, and affordable. Highly recommended!',
   },
   {
     imgSrc: '/images/review/sophia.webp',
-    name: 'Sophia Turner',
-    rating: 4.5,
-    desc: 'The UI/UX improvements boosted our user engagement and conversions. Truly a professional team!',
+    name: 'Priya Patel',
+    rating: 4.8,
+    desc: 'As a worker, ALL JOB MITRA helped me earn more with steady job opportunities. Great platform for service professionals!',
   },
   {
     imgSrc: '/images/review/marcus.webp',
-    name: 'Marcus Lee',
-    rating: 4.8,
-    desc: 'They understood our brand vision perfectly and delivered a logo that stands out in our industry.',
+    name: 'Amit Kumar',
+    rating: 4.7,
+    desc: 'Quick response, verified workers, and secure payment. ALL JOB MITRA made home repairs stress-free!',
   },
 ]
 
 const SpecializeData: SpecializeType[] = [
   {
     imgSrc: '/images/specialization/webdesign.svg',
-    title: 'Web Design',
-    desc: 'Modern, responsive websites built to engage users and convert leads.',
+    title: 'Home Repairs',
+    desc: 'Plumbing, electrical, carpentry, and general maintenance solutions.',
   },
   {
     imgSrc: '/images/specialization/logodesign.svg',
-    title: 'Logo Design',
-    desc: 'Distinct, memorable logos crafted to define and elevate your brand.',
+    title: 'Cleaning & Maintenance',
+    desc: 'Deep cleaning, regular maintenance, and sanitization services.',
   },
   {
     imgSrc: '/images/specialization/mobileapp.svg',
-    title: 'Mobile App Development',
-    desc: 'Custom iOS and Android apps with seamless flow and functionality.',
+    title: 'Renovation & Upgrades',
+    desc: 'Painting, AC repairs, installation, and interior upgrades.',
   },
   {
     imgSrc: '/images/specialization/contentwrite.svg',
-    title: 'Content Writing',
-    desc: 'SEO-driven content designed to educate, engage, and boost visibility.',
+    title: 'Specialized Services',
+    desc: 'HVAC, gardening, appliance repair, and expert consultations.',
   },
   {
     imgSrc: '/images/specialization/seooptimize.svg',
-    title: 'SEO Optimization',
-    desc: 'Proven SEO strategies that increase rankings, traffic, and brand reach.',
+    title: 'Emergency Services',
+    desc: '24/7 availability for urgent repairs and urgent maintenance needs.',
   },
   {
     imgSrc: '/images/specialization/digitalmarketing.svg',
-    title: 'Digital Marketing',
-    desc: 'Targeted digital campaigns to build awareness and grow your audience.',
+    title: 'Contract Services',
+    desc: 'Long-term service agreements for businesses and bulk projects.',
   },
 ]
 
 const PlanData: PlanType[] = [
   {
-    type: 'Basic',
+    type: 'Customer',
     price: {
-      monthly: 9,
-      yearly: 95,
+      monthly: 0,
+      yearly: 0,
     },
-    desc: 'Ideal for freelancers and startups.',
+    desc: 'For those who need services',
     option: [
-      'Consultation with strategy session',
-      'Basic design and development',
-      'One revision per project',
-      'Responsive on all devices',
-      'Email support included only',
+      'Post unlimited job requests',
+      'Browse 250+ verified workers',
+      'Secure payment system',
+      'Real-time job tracking',
+      'Customer support 24/7',
     ],
   },
   {
-    type: 'Pro',
+    type: 'Worker',
     price: {
-      monthly: 19,
-      yearly: 185,
+      monthly: 0,
+      yearly: 0,
     },
-    desc: 'Perfect for small growing teams.',
+    desc: 'For service professionals',
     option: [
-      'Advanced project planning support',
-      'Premium design and development',
-      'Three revisions per project',
-      'Fully responsive and optimized',
-      'Priority email and chat support',
+      'Access to job listings',
+      'Build your profile & portfolio',
+      'Earn based on completed jobs',
+      'Secure payment transfers',
+      'Priority support included',
     ],
   },
 ]
 
 const CategoryData: CategoryType[] = [
   {
-    imgSrc: '/images/category/webdev.webp',
-    title: 'Web Design',
+    imgSrc: '/images/category/plumbing.webp',
+    title: 'Plumbing',
   },
   {
-    imgSrc: '/images/category/logods.webp',
-    title: 'Logo Design',
+    imgSrc: '/images/category/electrical.webp',
+    title: 'Electrical',
   },
   {
-    imgSrc: '/images/category/mobileapp.webp',
-    title: 'Mobile App Development',
+    imgSrc: '/images/category/carpentry.webp',
+    title: 'Carpentry',
   },
   {
-    imgSrc: '/images/category/contentwrite.webp',
-    title: 'Content Writing',
+    imgSrc: '/images/category/cleaning.webp',
+    title: 'Cleaning',
   },
   {
-    imgSrc: '/images/category/digitalmarket.webp',
-    title: 'Digital Marketing',
+    imgSrc: '/images/category/painting.webp',
+    title: 'Painting',
   },
 ]
 
@@ -214,30 +214,30 @@ const FooterLinkData: FooterLinkType[] = [
     section: 'Company',
     links: [
       {
-        label: 'Projects',
-        href: '/#project',
+        label: 'Available Jobs',
+        href: '/#jobs',
       },
       {
-        label: 'Expertise',
-        href: '/#expertise',
+        label: 'Top Workers',
+        href: '/#workers',
       },
       {
-        label: 'Pricing',
-        href: '/#pricing',
+        label: 'Services',
+        href: '/#services',
       },
       {
-        label: 'Categories',
-        href: '/#categories',
+        label: 'How It Works',
+        href: '/#howitworks',
       },
     ],
   },
   {
     section: 'Support',
     links: [
-      { label: 'Help center', href: '/' },
-      { label: 'Terms of service', href: '/' },
-      { label: 'Legal', href: '/' },
-      { label: 'Privacy Policy', href: '/' },
+      { label: 'Help center', href: '/help' },
+      { label: 'Terms of service', href: '/terms' },
+      { label: 'Legal', href: '/legal' },
+      { label: 'Privacy Policy', href: '/privacy' },
     ],
   },
 ]
