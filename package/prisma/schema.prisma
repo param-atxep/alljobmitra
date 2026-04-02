@@ -1,0 +1,1525 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ============ User Model ============
+model User {
+  id            String    @id @default(cuid())
+  name          String?
+  email         String?   @unique
+  emailVerified DateTime?
+  password      String?
+  phone         String?   @unique
+  phoneVerified DateTime?
+  role          Role      @default(CUSTOMER)
+  isActive      Boolean   @default(true)
+  image         String?
+  
+  // Relations
+  accounts       Account[]
+  sessions       Session[]
+  customerProfile CustomerProfile?
+  workerProfile   WorkerProfile?
+  bookings       Booking[]
+  ratings        Rating[]
+  notifications  Notification[]
+  auditLogs      AuditLog[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([email])
+  @@index([phone])
+  @@index([role])
+}
+
+// ============ Authentication Models ============
+model Account {
+  id                 String  @id @default(cuid())
+  userId             String
+  type               String
+  provider           String
+  providerAccountId  String
+  refresh_token      String?  @db.Text
+  access_token       String?  @db.Text
+  expires_at         Int?
+  token_type         String?
+  scope              String?
+  id_token           String?  @db.Text
+  session_state      String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+  @@index([userId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+// ============ OTP Model ============
+model OTP {
+  id        String   @id @default(cuid())
+  phone     String   @unique
+  code      String
+  attempts  Int      @default(0)
+  expiresAt DateTime
+  verified  Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([phone])
+}
+
+// ============ Customer Profile ============
+model CustomerProfile {
+  id        String   @id @default(cuid())
+  userId    String   @unique
+  address   String?
+  city      String?
+  state     String?
+  pincode   String?
+  latitude  Float?
+  longitude Float?
+  isVerified Boolean @default(false)
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+// ============ Worker Profile (KYC) ============
+model WorkerProfile {
+  id                 String   @id @default(cuid())
+  userId             String   @unique
+  
+  // Identity
+  aadhaarNumber      String?  @unique
+  panNumber          String?  @unique
+  aadhaarImage       String?  // Cloudinary URL
+  panImage           String?  // Cloudinary URL
+  selfieImage        String?  // Cloudinary URL
+  
+  // Address
+  address            String?
+  city               String?
+  state              String?
+  pincode            String?
+  latitude           Float?
+  longitude          Float?
+  
+  // Emergency Contact
+  referencePhone     String?
+  
+  // Professional Info
+  skills             String? // JSON array of service categories
+  experience         String?
+  hourlyRate         Float?  @default(0)
+  
+  // KYC Status
+  isApproved         Boolean  @default(false)
+  approvedBy         String?
+  approvalNotes      String?
+  rejectionReason    String?
+  
+  // Ratings & Stats
+  rating             Float?   @default(0)
+  reviewCount        Int      @default(0)
+  jobsCompleted      Int      @default(0)
+  totalEarnings      Float    @default(0)
+  
+  // Account Status
+  isBanned           Boolean  @default(false)
+  banReason          String?
+  
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  user               User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  bookings           Booking[]
+  reviews            Rating[]
+  jobs               Job[]
+  jobRequests        JobRequest[]
+  workerStatus       WorkerStatus?
+
+  @@index([userId])
+  @@index([aadhaarNumber])
+  @@index([panNumber])
+  @@index([city])
+  @@index([isApproved])
+}
+
+// ============ Service Categories ============
+model ServiceCategory {
+  id       String   @id @default(cuid())
+  name     String   @unique
+  slug     String   @unique
+  icon     String?
+  description String?
+  isActive Boolean  @default(true)
+  order    Int      @default(0)
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  bookings Booking[]
+  jobs     Job[]
+  pricing  ServicePricing?
+
+  @@index([isActive])
+  @@index([slug])
+}
+
+// ============ Jobs (Main Booking System) ============
+model Job {
+  id              String   @id @default(cuid())
+  jobNumber       String   @unique
+  
+  customerId      String
+  workerId        String?
+  categoryId      String
+  
+  title           String
+  description     String?
+  images          String? // JSON array of image URLs
+  location        String
+  latitude        Float
+  longitude       Float
+  
+  scheduledDate   DateTime
+  completedDate   DateTime?
+  startedDate     DateTime?
+  
+  status          JobStatus @default(SEARCHING)
+  price           Float?
+  customerBudget  Float?
+  
+  notes           String?
+  autoAssignAt    DateTime? // Cancel if no worker accepts by this time
+  
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  customer        User      @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  worker          WorkerProfile? @relation(fields: [workerId], references: [id], onDelete: SetNull)
+  category        ServiceCategory @relation(fields: [categoryId], references: [id])
+  
+  jobRequests     JobRequest[]
+  jobHistory      JobHistory[]
+  reviews         Review[]
+  messages        Message[]
+  payment         Payment?
+
+  @@index([customerId])
+  @@index([workerId])
+  @@index([status])
+  @@index([categoryId])
+  @@index([latitude, longitude])
+  @@index([scheduledDate])
+}
+
+// ============ Job Requests (Workers offered jobs) ============
+model JobRequest {
+  id              String   @id @default(cuid())
+  jobId           String
+  workerId        String
+  
+  status          JobRequestStatus @default(PENDING)
+  respondedAt     DateTime?
+  
+  createdAt       DateTime @default(now())
+
+  job             Job      @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  worker          WorkerProfile @relation(fields: [workerId], references: [id], onDelete: Cascade)
+
+  @@unique([jobId, workerId])
+  @@index([jobId])
+  @@index([workerId])
+  @@index([status])
+}
+
+// ============ Job History (Status tracking) ============
+model JobHistory {
+  id              String   @id @default(cuid())
+  jobId           String
+  
+  status          JobStatus
+  updatedBy       String // User ID who changed status
+  notes           String?
+  
+  createdAt       DateTime @default(now())
+
+  job             Job      @relation(fields: [jobId], references: [id], onDelete: Cascade)
+
+  @@index([jobId])
+  @@index([status])
+}
+
+// ============ Bookings (Keep for backward compatibility) ============
+model Booking {
+  id              String   @id @default(cuid())
+  bookingNumber   String   @unique
+  
+  customerId      String
+  workerId        String
+  categoryId      String
+  
+  title           String
+  description     String?
+  location        String
+  latitude        Float?
+  longitude       Float?
+  
+  scheduledDate   DateTime
+  completedDate   DateTime?
+  
+  status          BookingStatus @default(PENDING)
+  budget          Float?
+  finalAmount     Float?
+  
+  notes           String?
+  
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  customer        User     @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  worker          WorkerProfile @relation(fields: [workerId], references: [id], onDelete: Cascade)
+  category        ServiceCategory @relation(fields: [categoryId], references: [id])
+  
+  ratings         Rating[]
+  messages        Message[]
+
+  @@index([customerId])
+  @@index([workerId])
+  @@index([status])
+  @@index([categoryId])
+}
+
+// ============ Reviews ============
+model Review {
+  id          String   @id @default(cuid())
+  jobId       String
+  customerId  String
+  workerId    String
+  
+  rating      Float    // 1-5
+  comment     String?
+  
+  createdAt   DateTime @default(now())
+
+  customer    User     @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  worker      WorkerProfile @relation(fields: [workerId], references: [id], onDelete: Cascade)
+  job         Job      @relation(fields: [jobId], references: [id], onDelete: Cascade)
+
+  @@unique([jobId, customerId])
+  @@index([customerId])
+  @@index([workerId])
+}
+
+// ============ Ratings (For backward compatibility) ============
+model Rating {
+  id          String   @id @default(cuid())
+  bookingId   String
+  userId      String
+  workerId    String
+  
+  rating      Float    // 1-5
+  comment     String?
+  
+  createdAt   DateTime @default(now())
+
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  worker      WorkerProfile @relation(fields: [workerId], references: [id], onDelete: Cascade)
+  booking     Booking  @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+
+  @@unique([bookingId, userId])
+  @@index([userId])
+  @@index([workerId])
+}
+
+// ============ Messaging ============
+model Message {
+  id        String   @id @default(cuid())
+  jobId     String?
+  bookingId String?
+  senderId  String
+  
+  content   String   @db.Text
+  isRead    Boolean  @default(false)
+  
+  createdAt DateTime @default(now())
+
+  job       Job?     @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  booking   Booking? @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+
+  @@index([jobId])
+  @@index([bookingId])
+  @@index([senderId])
+}
+
+// ============ Payments ============
+model Payment {
+  id              String   @id @default(cuid())
+  jobId           String   @unique
+  customerId      String
+  workerId        String
+  
+  amount          Float
+  status          PaymentStatus @default(PENDING)
+  method          PaymentMethod?
+  transactionId   String?
+  
+  paidAt          DateTime?
+  notes           String?
+  
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  job             Job      @relation(fields: [jobId], references: [id], onDelete: Cascade)
+
+  @@index([jobId])
+  @@index([status])
+}
+
+// ============ Worker Status (Online/Offline) ============
+model WorkerStatus {
+  id              String   @id @default(cuid())
+  workerId        String   @unique
+  
+  isOnline        Boolean  @default(false)
+  lastActiveAt    DateTime @default(now())
+  latitude        Float?
+  longitude       Float?
+  
+  updatedAt       DateTime @updatedAt
+
+  worker          WorkerProfile @relation(fields: [workerId], references: [id], onDelete: Cascade)
+
+  @@index([workerId])
+  @@index([isOnline])
+}
+
+// ============ Service Pricing ============
+model ServicePricing {
+  id              String   @id @default(cuid())
+  categoryId      String   @unique
+  
+  basePrice       Float
+  minPrice        Float?
+  maxPrice        Float?
+  
+  isActive        Boolean  @default(true)
+  
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  category        ServiceCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@index([categoryId])
+}
+
+// ============ Notifications ============
+model Notification {
+  id      String   @id @default(cuid())
+  userId  String
+  
+  title   String
+  message String
+  type    NotificationType
+  read    Boolean  @default(false)
+  
+  relatedId String? // Booking ID, etc.
+  
+  createdAt DateTime @default(now())
+
+  user    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([read])
+}
+
+// ============ Audit Logs ============
+model AuditLog {
+  id      String   @id @default(cuid())
+  userId  String
+  
+  action  String
+  details String? // JSON
+  
+  createdAt DateTime @default(now())
+
+  user    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([action])
+}
+
+// ============ Enums ============
+enum Role {
+  CUSTOMER
+  WORKER
+  ADMIN
+}
+
+enum BookingStatus {
+  PENDING
+  ACCEPTED
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+}
+
+enum JobStatus {
+  SEARCHING
+  ASSIGNED
+  ON_THE_WAY
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+}
+
+enum JobRequestStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
+}
+
+enum PaymentStatus {
+  PENDING
+  COMPLETED
+  FAILED
+  REFUNDED
+}
+
+enum PaymentMethod {
+  CASH
+  ONLINE
+  WALLET
+}
+
+enum NotificationType {
+  BOOKING
+  MESSAGE
+  APPROVAL
+  RATING
+  SYSTEM
+  JOB_REQUEST
+  JOB_UPDATE
+  PAYMENT
+}
+
+// ============ PRODUCTION SYSTEMS ============
+
+// ============ Razorpay Payment Integration ============
+model RazorpayOrder {
+  id                    String   @id @default(cuid())
+  jobId                 String
+  customerId            String
+  workerId              String
+  
+  // Razorpay IDs
+  razorpayOrderId       String   @unique
+  razorpayPaymentId     String?
+  razorpaySignature     String?
+  
+  // Amount breakdown
+  totalAmount           Float    // In rupees
+  platformFee           Float    // Platform commission (%)
+  workerEarning         Float    // Amount to credit to worker
+  
+  // Status
+  status                RazorpayPaymentStatus @default(CREATED)
+  
+  // Metadata
+  notes                 String?  // JSON for storing additional data
+  receipt               String?
+  
+  // Timestamps
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+  paidAt                DateTime?
+  
+  @@index([jobId])
+  @@index([customerId])
+  @@index([workerId])
+  @@index([razorpayOrderId])
+  @@index([status])
+}
+
+enum RazorpayPaymentStatus {
+  CREATED
+  AUTHORIZED
+  CAPTURED
+  FAILED
+  REFUNDED
+  PROCESSING
+  PARTIALLY_REFUNDED
+}
+
+// ============ AI-Based Matching System ============
+model WorkerMatchingScore {
+  id                      String   @id @default(cuid())
+  jobId                   String
+  workerId                String
+  
+  // Scoring factors
+  distanceScore           Float   @default(0)   // 0-100 (closer = higher)
+  ratingScore             Float   @default(0)   // 0-100 (based on avg rating)
+  completionScore         Float   @default(0)   // 0-100 (completion rate)
+  responseTimeScore       Float   @default(0)   // 0-100 (faster response = higher)
+  skillRelevanceScore     Float   @default(0)   // 0-100 (skill match)
+  
+  // Final score
+  totalScore              Float   @default(0)   // Weighted average (0-100)
+  
+  // Weights (customizable)
+  weights                 String? // JSON: {distance: 0.2, rating: 0.3, ...}
+  
+  // Metadata
+  calculatedAt            DateTime @default(now())
+  isActive                Boolean  @default(true)
+  
+  @@unique([jobId, workerId])
+  @@index([jobId])
+  @@index([workerId])
+  @@index([totalScore])
+}
+
+// ============ Fraud Detection & Trust System ============
+model FraudAlert {
+  id                      String   @id @default(cuid())
+  userId                  String
+  alertType               FraudAlertType
+  
+  // Alert details
+  description             String
+  severity                AlertSeverity @default(LOW)
+  
+  // Factors detected
+  factorsDetected         String? // JSON array of detected factors
+  riskScore               Float   @default(0) // 0-100
+  
+  // Action taken
+  action                  FraudAction @default(NONE)
+  actionReason            String?
+  actionTakenAt           DateTime?
+  actionTakenBy           String?  // Admin ID
+  
+  // Status
+  isResolved              Boolean  @default(false)
+  resolution              String?
+  resolvedAt              DateTime?
+  
+  createdAt               DateTime @default(now())
+  updatedAt               DateTime @updatedAt
+  
+  @@index([userId])
+  @@index([severity])
+  @@index([isResolved])
+}
+
+enum FraudAlertType {
+  DUPLICATE_IDENTITY        // Same Aadhaar/PAN as another user
+  EXCESSIVE_CANCELLATIONS   // Too many job cancellations
+  PAYMENT_FRAUD             // Suspicious payment pattern
+  FAKE_BOOKINGS             // Too many bookings in short time
+  SUSPICIOUS_LOCATION       // Location jumping impossibly
+  LOW_COMPLETION_RATE       // Not completing jobs
+  MULTIPLE_ACCOUNTS         // Multiple accounts from same device/person
+  SUSPICIOUS_PAYMENT_REVERSAL
+  RATING_MANIPULATION       // Artificial rating inflation
+}
+
+enum AlertSeverity {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+enum FraudAction {
+  NONE
+  FLAG_ACCOUNT            // Mark for review
+  SUSPEND_ACCOUNT         // Temporary suspension
+  BLOCK_ACCOUNT           // Permanent block
+  REQUIRE_REVERIFICATION  // Ask to reverify
+  REFUND_INITIATED        // Issue refund
+}
+
+model TrustScore {
+  id                      String   @id @default(cuid())
+  userId                  String   @unique
+  
+  // Trust factors (0-100)
+  overallScore            Float   @default(50)  // 0-100
+  identityVerification    Float   @default(0)   // Aadhaar/PAN verified
+  ratingScore             Float   @default(50)  // Average rating scaled
+  completionRate          Float   @default(0)   // Job completion %
+  responseRate            Float   @default(0)   // Response to requests %
+  cancellationRate        Float   @default(0)   // Cancellation rate inverted
+  disputeHistory          Float   @default(100) // No disputes = 100
+  accountAge              Float   @default(0)   // Days old account
+  
+  // Flags
+  hasVerifiedPayment      Boolean  @default(false)
+  hasVerifiedIdentity     Boolean  @default(false)
+  hasNoComplaints         Boolean  @default(true)
+  isEligibleForPremium    Boolean  @default(false)
+  
+  // Alerts
+  activeAlerts            Int      @default(0)
+  resolvedAlerts          Int      @default(0)
+  
+  lastUpdated             DateTime @default(now()) @updatedAt
+  
+  @@index([userId])
+  @@index([overallScore])
+}
+
+// ============ Platform Configuration (Pan-India) ============
+model PlatformConfig {
+  id                      String   @id @default(cuid())
+  
+  // Commission settings
+  platformCommissionPercent Float  @default(10)  // % of job amount
+  minCommissionAmount     Float   @default(10)  // Min rupees
+  maxCommissionPercent    Float   @default(20)  // Max percent
+  
+  // City/Region config
+  city                    String
+  state                   String
+  serviceZone             String?  // For clustering
+  
+  // Pricing settings
+  basePriceMultiplier     Float   @default(1.0) // Regional price multiplier
+  peakHourMultiplier      Float   @default(1.2) // Peak time pricing
+  
+  // Operating hours
+  operatingFrom           String  // HH:MM (default: 06:00)
+  operatingTill           String  // HH:MM (default: 23:00)
+  
+  // Feature flags
+  acceptingNewBookings    Boolean  @default(true)
+  acceptingNewWorkers     Boolean  @default(true)
+  paymentMethodEnabled    PaymentMethod @default(ONLINE)
+  
+  // Verification requirements
+  requireAaadhaar         Boolean  @default(true)
+  requirePAN              Boolean  @default(true)
+  requireSelfie           Boolean  @default(true)
+  
+  isActive                Boolean  @default(true)
+  
+  createdAt               DateTime @default(now())
+  updatedAt               DateTime @updatedAt
+  
+  @@unique([city, state])
+  @@index([city])
+}
+
+// ============ Worker Analytics ============
+model WorkerAnalytics {
+  id                      String   @id @default(cuid())
+  workerId                String   @unique
+  
+  // Performance metrics
+  totalJobsCompleted      Int      @default(0)
+  totalJobsCancelled      Int      @default(0)
+  totalJobsRejected       Int      @default(0)
+  
+  averageRating           Float    @default(0)
+  totalRatings            Int      @default(0)
+  
+  // Financial
+  totalEarned             Float    @default(0)
+  totalCancellationLoss    Float    @default(0)
+  averageJobValue         Float    @default(0)
+  
+  // Time metrics
+  averageResponseTime     Float    @default(0)  // In minutes
+  averageJobDuration      Float    @default(0)  // In hours
+  
+  // Trend
+  jobsLastMonth           Int      @default(0)
+  earningsLastMonth       Float    @default(0)
+  
+  // Growth
+  monthOverMonthGrowth    Float    @default(0)  // Percentage
+  lastAnalyzedAt          DateTime @default(now()) @updatedAt
+  
+  @@index([workerId])
+}
+
+model CustomerAnalytics {
+  id                      String   @id @default(cuid())
+  customerId              String   @unique
+  
+  // Usage metrics
+  totalJobsPosted         Int      @default(0)
+  totalJobsCompleted      Int      @default(0)
+  totalJobsCancelled      Int      @default(0)
+  
+  // Spending
+  totalSpent              Float    @default(0)
+  averageJobCost          Float    @default(0)
+  
+  // Preferences
+  favoriteCategory        String?
+  preferredWorkers        String?  // JSON array of worker IDs
+  
+  // Engagement
+  jobsLastMonth           Int      @default(0)
+  spentLastMonth          Float    @default(0)
+  
+  // Satisfaction
+  averageRating           Float    @default(0)  // Rating given to workers
+  complaintsRaised        Int      @default(0)
+  
+  lastAnalyzedAt          DateTime @default(now()) @updatedAt
+  
+  @@index([customerId])
+}
+
+// ============ Platform Analytics ============
+model PlatformAnalytics {
+  id                      String   @id @default(cuid())
+  date                    DateTime @unique
+  
+  // Activity metrics
+  activeCustomers         Int      @default(0)
+  activeWorkers           Int      @default(0)
+  totalJobs               Int      @default(0)
+  completedJobs           Int      @default(0)
+  cancelledJobs           Int      @default(0)
+  
+  // Revenue metrics
+  totalRevenue            Float    @default(0)
+  totalCommission         Float    @default(0)
+  averageJobValue         Float    @default(0)
+  
+  // Quality metrics
+  averageRating           Float    @default(0)
+  complaintCount          Int      @default(0)
+  fraudAlertsTriggered    Int      @default(0)
+  
+  // Growth
+  newCustomers            Int      @default(0)
+  newWorkers              Int      @default(0)
+  
+  createdAt               DateTime @default(now())
+  
+  @@index([date])
+}
+
+// ============ Notification Queue ============
+model NotificationQueue {
+  id                      String   @id @default(cuid())
+  userId                  String
+  
+  // Notification details
+  type                    NotificationType
+  title                   String
+  message                 String
+  
+  // Channels
+  sendEmail               Boolean  @default(false)
+  sendSMS                 Boolean  @default(false)
+  sendInApp               Boolean  @default(true)
+  
+  // Contact info
+  email                   String?
+  phone                   String?
+  
+  // Status
+  status                  QueueStatus @default(PENDING)
+  attempts                Int      @default(0)
+  maxAttempts             Int      @default(3)
+  
+  // Timestamps
+  scheduledFor            DateTime @default(now())
+  sentAt                  DateTime?
+  failureReason           String?
+  
+  // Metadata
+  relatedId               String?  // Job ID, Payment ID, etc
+  metadata                String?  // JSON
+  
+  createdAt               DateTime @default(now())
+  
+  @@index([userId])
+  @@index([status])
+  @@index([scheduledFor])
+}
+
+enum QueueStatus {
+  PENDING
+  PROCESSING
+  SENT
+  FAILED
+  RETRYING
+  ABANDONED
+}
+
+// ============ SMS/Email Logs ============
+model CommunicationLog {
+  id                      String   @id @default(cuid())
+  userId                  String
+  
+  // Recipient
+  phone                   String?
+  email                   String?
+  
+  // Content
+  messageType             String   // EMAIL, SMS, PUSH
+  subject                 String?
+  content                 String   @db.Text
+  
+  // Status
+  status                  MessageStatus @default(SENT)
+  sentAt                  DateTime?
+  failureReason           String?
+  
+  // Provider
+  provider                String?  // Twilio, SendGrid, etc
+  providerMessageId       String?
+  
+  createdAt               DateTime @default(now())
+  
+  @@index([userId])
+  @@index([status])
+  @@index([sentAt])
+}
+
+enum MessageStatus {
+  QUEUED
+  SENT
+  DELIVERED
+  FAILED
+  BOUNCED
+  COMPLAINED
+}
+
+// ============ API Rate Limiting ============
+model RateLimitKey {
+  id                      String   @id @default(cuid())
+  userId                  String
+  
+  // Endpoint-specific
+  endpoint                String
+  method                  String   // GET, POST, PUT, DELETE
+  
+  // Limits
+  requestCount            Int      @default(0)
+  maxRequests             Int      @default(100)
+  windowStart             DateTime
+  windowDuration          Int      @default(3600) // 1 hour in seconds
+  
+  // Status
+  isBlocked               Boolean  @default(false)
+  
+  updatedAt               DateTime @updatedAt
+  
+  @@unique([userId, endpoint, method])
+  @@index([userId])
+  @@index([isBlocked])
+}
+
+// ============ System Health Check ============
+model SystemHealth {
+  id                      String   @id @default(cuid())
+  
+  // Services
+  databaseStatus          ServiceStatus @default(UNKNOWN)
+  redisStatus             ServiceStatus @default(UNKNOWN)
+  paymentServiceStatus    ServiceStatus @default(UNKNOWN)
+  notificationServiceStatus ServiceStatus @default(UNKNOWN)
+  
+  // Response times (in ms)
+  databaseLatency         Float    @default(0)
+  redisLatency            Float    @default(0)
+  apiLatency              Float    @default(0)
+  
+  // Last checked
+  lastCheckedAt           DateTime @default(now())
+  
+  @@index([lastCheckedAt])
+}
+
+enum ServiceStatus {
+  HEALTHY
+  DEGRADED
+  DOWN
+  UNKNOWN
+}
+
+// ============ Dispute/Complaint System ============
+model Dispute {
+  id                      String   @id @default(cuid())
+  jobId                   String   @unique
+  
+  complainantId           String
+  respondentId            String
+  
+  // Complaint details
+  reason                  DisputeReason
+  description             String   @db.Text
+  evidence                String?  // JSON array of URLs
+  
+  // Status
+  status                  DisputeStatus @default(OPEN)
+  resolution              String?
+  
+  // Admin review
+  assignedTo              String?  // Admin ID
+  reviewedBy              String?  // Admin ID
+  reviewedAt              DateTime?
+  
+  // Resolution
+  refundAmount            Float?
+  resolutionAt            DateTime?
+  
+  createdAt               DateTime @default(now())
+  updatedAt               DateTime @updatedAt
+  
+  @@index([complainantId])
+  @@index([respondentId])
+  @@index([status])
+}
+
+enum DisputeReason {
+  POOR_SERVICE
+  INCOMPLETE_JOB
+  RUDE_BEHAVIOR
+  PAYMENT_ISSUE
+  SAFETY_CONCERN
+  FRAUD_SUSPICION
+  OTHER
+}
+
+enum DisputeStatus {
+  OPEN
+  INVESTIGATING
+  RESOLVED
+  CLOSED
+  ESCALATED
+}
+
+// ============ GROWTH & LOYALTY SYSTEM ============
+
+// ============ Referral System ============
+model ReferralCode {
+  id                      String   @id @default(cuid())
+  userId                  String   @unique
+  code                    String   @unique
+  
+  // Code details
+  userType                String   // CUSTOMER or WORKER
+  rewardAmount            Float    // ₹100 for customers, ₹500 for workers
+  
+  // Usage tracking
+  successCount            Int      @default(0)
+  isExpired               Boolean  @default(false)
+  
+  createdAt               DateTime @default(now())
+  expiresAt               DateTime @default(now() + interval '365 days')
+  
+  @@index([code])
+  @@index([userId])
+}
+
+model Referral {
+  id                      String   @id @default(cuid())
+  referrerId              String
+  refereeId               String
+  
+  // Referral details
+  referralCode            String
+  rewardAmount            Float    // Commission earned by referrer
+  
+  // Status
+  status                  ReferralStatus @default(ACTIVE)
+  completedAt             DateTime?
+  
+  createdAt               DateTime @default(now())
+  
+  @@unique([referrerId, refereeId])
+  @@index([referrerId])
+  @@index([refereeId])
+  @@index([status])
+}
+
+enum ReferralStatus {
+  ACTIVE      // Referred user created account
+  COMPLETED   // Referral reward completed (first job done)
+  CANCELLED   // Referral cancelled (user no longer active)
+  EXPIRED     // Referral expired (30 days without action)
+}
+
+// ============ User Incentives (First job discount, etc) ============
+model UserIncentive {
+  id                      String   @id @default(cuid())
+  userId                  String
+  
+  // Incentive type
+  type                    IncentiveType
+  discountAmount          Float    // Rupees to discount
+  discountPercentage      Float?   // Or percentage
+  maxDiscountAmount       Float?   // Cap on discount
+  
+  // Use tracking
+  used                    Boolean  @default(false)
+  usedAt                  DateTime?
+  usedInJobId             String?  // Which job was it used in
+  
+  // Validity
+  status                  IncentiveStatus @default(ACTIVE)
+  expiresAt               DateTime
+  
+  createdAt               DateTime @default(now())
+  
+  @@index([userId])
+  @@index([status])
+  @@index([expiresAt])
+}
+
+enum IncentiveType {
+  FIRST_JOB_DISCOUNT      // ₹300 off first job
+  REFERRAL_BONUS          // Discount from referral
+  LOYALTY_DISCOUNT        // Redeemed from loyalty points
+  PROMOTIONAL             // Time-limited promotion
+  LOYALTY_TIER_REWARD     // Tier-based reward
+  SEASONAL_OFFER          // Seasonal promotion
+  BACK_TO_WORK            // Re-engage inactive user
+  COMBINATION             // Multiple discounts combined
+}
+
+enum IncentiveStatus {
+  ACTIVE
+  USED
+  EXPIRED
+  CANCELLED
+}
+
+// ============ Worker Incentives (Welcome bonus, surge earnings) ============
+model WorkerIncentive {
+  id                      String   @id @default(cuid())
+  workerId                String
+  
+  // Incentive details
+  type                    WorkerIncentiveType
+  amount                  Float    // Rupees as bonus/extra earning
+  
+  // Completion tracking
+  requiredJobs            Int      @default(5)
+  completedJobs           Int      @default(0)
+  
+  // Validity
+  status                  IncentiveStatus @default(ACTIVE)
+  expiresAt               DateTime
+  
+  createdAt               DateTime @default(now())
+  
+  @@index([workerId])
+  @@index([status])
+}
+
+enum WorkerIncentiveType {
+  WELCOME_BONUS           // ₹2,000 for first 5 jobs (for new workers)
+  SURGE_EARNINGS          // 2x earnings during peak hours
+  PERFORMANCE_BONUS       // Bonus for high ratings
+  WEEKLY_TARGET_BONUS     // Bonus for completing 10+ jobs/week
+  REFERRAL_WORKER_BONUS   // ₹500 for referring worker
+  QUALITY_BADGE_REWARD    // Reward for achieving badge
+}
+
+// ============ Loyalty Points System ============
+model LoyaltyAccount {
+  id                      String   @id @default(cuid())
+  userId                  String   @unique
+  
+  // Points balance
+  points                  Float    @default(0)
+  totalPointsEarned       Float    @default(0)
+  totalPointsRedeemed     Float    @default(0)
+  
+  // Tier system
+  tier                    LoyaltyTier @default(BRONZE)  // BRONZE → SILVER → GOLD → PLATINUM
+  
+  // Current tier progress
+  pointsInCurrentTier     Float    @default(0)
+  nextTierThreshold       Float    @default(1000)  // Points needed for next tier
+  
+  // Redemption history
+  lastRedeemedAt          DateTime?
+  successfulRedemptions   Int      @default(0)
+  
+  // Metadata
+  isActive                Boolean  @default(true)
+  
+  createdAt               DateTime @default(now())
+  updatedAt               DateTime @updatedAt
+  
+  @@index([userId])
+  @@index([tier])
+}
+
+enum LoyaltyTier {
+  BRONZE      // 0-999 points: Basic benefits
+  SILVER      // 1,000-4,999 points: Better benefits
+  GOLD        // 5,000-9,999 points: Premium benefits
+  PLATINUM    // 10,000+ points: VIP benefits
+}
+
+model PointsTransaction {
+  id                      String   @id @default(cuid())
+  userId                  String
+  
+  // Transaction details
+  points                  Float
+  type                    PointsTransactionType
+  reason                  String?
+  
+  createdAt               DateTime @default(now())
+  
+  @@index([userId])
+  @@index([type])
+}
+
+enum PointsTransactionType {
+  EARNED      // Points earned from jobs, referrals, bonuses
+  REDEEMED    // Points redeemed for discount
+  ADJUSTED    // Admin manual adjustment
+  EXPIRED     // Points expired
+  REFUNDED    // Points refunded
+}
+
+// ============ Revenue Tracking (5 streams) ============
+model Revenue {
+  id                      String   @id @default(cuid())
+  
+  // Source identification
+  type                    RevenueStreamType  // Which of 5 streams
+  jobId                   String?
+  userId                  String?
+  subscriptionId          String?
+  leadTransactionId       String?
+  adId                    String?
+  
+  // Amount
+  grossAmount             Float
+  netAmount               Float?  // After refunds
+  
+  // Status
+  status                  RevenueStatus @default(EARNED)
+  
+  createdAt               DateTime @default(now())
+  processedAt             DateTime?
+  
+  @@index([type])
+  @@index([userId])
+  @@index([status])
+}
+
+enum RevenueStreamType {
+  COMMISSION              // From jobs (10-25%)
+  SUBSCRIPTION            // Recurring subscriptions
+  LEAD_FEE                // Workers pay for job leads
+  ADVERTISEMENT           // Featured listings, sponsored
+  SURGE_PRICING           // Premium time prices
+}
+
+enum RevenueStatus {
+  EARNED
+  PENDING
+  PAID_OUT
+  REFUNDED
+}
+
+// ============ Subscriptions ============
+model Subscription {
+  id                      String   @id @default(cuid())
+  userId                  String   @unique
+  
+  // Plan details
+  plan                    SubscriptionPlan  // BASIC, PRO, PREMIUM
+  billingCycle            BillingCycle      // MONTHLY, YEARLY
+  
+  // Money
+  monthlyAmount           Float
+  totalAmount             Float   // For bulk billing
+  
+  // Dates
+  startDate               DateTime
+  nextBillingDate         DateTime
+  cancellationDate        DateTime?
+  
+  // Status
+  status                  SubscriptionStatus @default(ACTIVE)
+  autoRenew               Boolean  @default(true)
+  
+  createdAt               DateTime @default(now())
+  updatedAt               DateTime @updatedAt
+  
+  @@index([userId])
+  @@index([status])
+}
+
+enum SubscriptionPlan {
+  BASIC       // ₹99/month (for customers), ₹99/month (workers)
+  PRO         // ₹299/month (customers), ₹499/month (workers)
+  PREMIUM     // ₹999/month (customers), ₹1,999/month (workers)
+}
+
+enum BillingCycle {
+  MONTHLY
+  QUARTERLY
+  YEARLY
+}
+
+enum SubscriptionStatus {
+  ACTIVE
+  PAUSED
+  CANCELLED
+  EXPIRED
+}
+
+// ============ Lead Transactions (Worker lead purchases) ============
+model LeadTransaction {
+  id                      String   @id @default(cuid())
+  workerId                String
+  
+  // Purchase details
+  leadsCount              Int      // Number of leads purchased
+  pricePerLead            Float    // ₹50-₹499 per lead
+  totalAmount             Float    // leadsCount * pricePerLead
+  
+  // Leads available
+  leadsAvailable          Int      @default(0)  // How many leads left to use
+  leadsUsed               Int      @default(0)  // How many leads consumed
+  
+  // Status
+  status                  TransactionStatus @default(COMPLETED)
+  expiresAt               DateTime // Leads expire after 30 days
+  
+  createdAt               DateTime @default(now())
+  
+  @@index([workerId])
+  @@index([status])
+}
+
+enum TransactionStatus {
+  PENDING
+  COMPLETED
+  REFUNDED
+  EXPIRED
+}
+
+// ============ Worker Ads (Featured listings) ============
+model WorkerAd {
+  id                      String   @id @default(cuid())
+  workerId                String
+  
+  // Ad details
+  adType                  AdType             // FEATURED, SPONSORED, BANNER
+  
+  // Pricing
+  monthlyPrice            Float
+  durationDays            Int      // Duration in days
+  dailyRate               Float    // monthlyPrice / 30
+  totalPrice              Float
+  
+  // Dates
+  startDate               DateTime
+  endDate                 DateTime
+  
+  // Status
+  status                  AdStatus @default(ACTIVE)
+  impressions             Int      @default(0)
+  clicks                  Int      @default(0)
+  
+  createdAt               DateTime @default(now())
+  
+  @@index([workerId])
+  @@index([status])
+}
+
+enum AdType {
+  FEATURED                // ₹299/month - Top of worker list
+  SPONSORED               // ₹499/month - Featured in search
+  BANNER                  // ₹199/month - Banner ad placement
+}
+
+enum AdStatus {
+  ACTIVE
+  PAUSED
+  EXPIRED
+  CANCELLED
+}
+
+// ============ Job Demand (for surge pricing) ============
+model JobDemand {
+  id                      String   @id @default(cuid())
+  
+  // Location & Category
+  city                    String
+  category                String
+  
+  // Demand level
+  demandLevel             DemandLevel @default(NORMAL)  // NORMAL, HIGH, CRITICAL
+  activeJobs              Int      @default(0)  // Jobs currently in market
+  availableWorkers        Int      @default(0)  // Workers available
+  
+  // Pricing multiplier
+  surgeMultiplier         Float    @default(1.0)  // 1x = no surge, 2x = double price
+  estimatedWaitTime       Int      @default(0)   // Estimated minutes to find worker
+  
+  // Time-based
+  hour                    Int      @default(0)   // Current hour
+  dayOfWeek               Int      @default(0)   // 0=Sunday, 6=Saturday
+  
+  createdAt               DateTime @default(now())
+  updatedAt               DateTime @updatedAt
+  
+  @@unique([city, category, hour, dayOfWeek])
+  @@index([city])
+  @@index([demandLevel])
+}
+
+enum DemandLevel {
+  NORMAL                  // 1.0x - Normal pricing
+  HIGH                    // 1.5x-2.0x - High demand
+  CRITICAL                // 2.0x-3.0x - Very high demand
+}
+
+// ============ Worker Payouts ============
+model WorkerPayout {
+  id                      String   @id @default(cuid())
+  workerId                String
+  
+  // Payout period
+  periodStart             DateTime
+  periodEnd               DateTime
+  
+  // Earnings breakdown
+  commissionEarned        Float    @default(0)  // From completed jobs
+  bonusEarnings           Float    @default(0)  // Incentives, surge
+  totalEarnings           Float    @default(0)  // Total to payout
+  
+  // Deductions
+  platformFee             Float    @default(0)
+  taxDeduction            Float?   @default(0)
+  
+  // Net payout
+  netAmount               Float
+  
+  // Status
+  status                  PayoutStatus @default(PENDING)
+  paidAt                  DateTime?
+  paymentMethod           String?    // Bank transfer, etc
+  paymentReference        String?    // Transaction ID
+  
+  // Metadata
+  jobsCompleted           Int      @default(0)
+  
+
+  notes                   String?
+  
+  createdAt               DateTime @default(now())
+  updatedAt               DateTime @updatedAt
+  
+  @@index([workerId])
+  @@index([status])
+}
+
+enum PayoutStatus {
+  PENDING
+  APPROVED
+  PROCESSING
+  COMPLETED
+  FAILED
+  CANCELLED
+}
+
+// ============ User Wallet (Credits & Points) ============
+model UserWallet {
+  id                      String   @id @default(cuid())
+  userId                  String   @unique
+  
+  // Balance
+  balance                 Float    @default(0)  // Credit balance in rupees
+  
+  // Earnings breakdown
+  referralEarnings        Float    @default(0)
+  incentiveEarnings       Float    @default(0)
+  jobEarnings             Float    @default(0)  // For workers
+  
+  // Freeze (for disputes)
+  frozenAmount            Float    @default(0)
+  freezeReason            String?
+  
+  updatedAt               DateTime @updatedAt
+  
+  @@index([userId])
+}
+
+model WalletTransaction {
+  id                      String   @id @default(cuid())
+  userId                  String
+  
+  // Transaction
+  type                    WalletTransactionType
+  amount                  Float
+  description             String
+  
+  // Status
+  status                  WalletStatus @default(COMPLETED)
+  
+  createdAt               DateTime @default(now())
+  
+  @@index([userId])
+  @@index([type])
+}
+
+enum WalletTransactionType {
+  CREDIT                  // Money added
+  DEBIT                   // Money spent
+  REFERRAL_REWARD         // Referral commission
+  JOB_COMPLETION          // Job payment received
+  PAYOUT_REQUEST          // Withdrawal
+  REFUND                  // Refund received
+  SUBSCRIPTION_CHARGE     // Subscription payment
+  LEAD_PURCHASE           // Buying leads
+  AD_PURCHASE             // Buying ads
+}
+
+enum WalletStatus {
+  PENDING
+  COMPLETED
+  FAILED
+  DISPUTED
+}
