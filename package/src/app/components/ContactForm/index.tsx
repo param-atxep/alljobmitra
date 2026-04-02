@@ -1,182 +1,65 @@
 'use client'
-import React from 'react'
-import { useState, useEffect } from 'react'
+import Link from 'next/link'
+import { Icon } from '@iconify/react'
 
 const ContactForm = () => {
-  const [formData, setFormData] = useState({
-    firstname: '',
-    lastname: '',
-    email: '',
-    phnumber: '',
-    Message: '',
-  })
-  const [showThanks, setShowThanks] = useState(false)
-  const [loader, setLoader] = useState(false)
-  const [isFormValid, setIsFormValid] = useState(false)
-
-  useEffect(() => {
-    const isValid = Object.values(formData).every(
-      (value) => value.trim() !== ''
-    )
-    setIsFormValid(isValid)
-  }, [formData])
-  const handleChange = (e: any) => {
-    const { name, value } = e.target
-    setFormData((prevData) => ({
-      ...prevData,
-      [name]: value,
-    }))
-  }
-  const reset = () => {
-    formData.firstname = ''
-    formData.lastname = ''
-    formData.email = ''
-    formData.phnumber = ''
-    formData.Message = ''
-  }
-  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault()
-    setLoader(true)
-
-    fetch('https://formsubmit.co/ajax/bhainirav772@gmail.com', {
-      method: 'POST',
-      headers: { 'Content-type': 'application/json' },
-      body: JSON.stringify({
-        Name: formData.firstname,
-        LastName: formData.lastname,
-        Email: formData.email,
-        PhoneNo: formData.phnumber,
-        Message: formData.Message,
-      }),
-    })
-      .then((response) => response.json())
-      .then((data) => {
-        if (data.success) {
-          setShowThanks(true)
-          reset()
-
-          setTimeout(() => {
-            setShowThanks(false)
-          }, 5000)
-        }
-
-        reset()
-      })
-      .catch((error) => {
-        setLoader(false)
-        console.log(error.message)
-      })
-  }
   return (
-    <section id='contact' className='scroll-mt-12'>
+    <section id='cta' className='scroll-mt-12'>
       <div className='container'>
         <div className='relative'>
-          <h2 className='mb-9 text-center'>Get in Touch</h2>
-          <div className='relative border px-6 py-2 rounded-lg border-black/20 dark:border-white/20'>
-            <form
-              onSubmit={handleSubmit}
-              className='flex flex-wrap w-full m-auto justify-between'>
-              <div className='sm:flex gap-6 w-full'>
-                <div className='mx-0 my-2.5 flex-1'>
-                  <label
-                    htmlFor='fname'
-                    className='pb-3 inline-block text-base'>
-                    First Name
-                  </label>
-                  <input
-                    id='fname'
-                    type='text'
-                    name='firstname'
-                    value={formData.firstname}
-                    onChange={handleChange}
-                    placeholder='John'
-                    className='w-full text-base px-4 rounded-lg border-black/20 dark:border-white/20 py-2.5 border-solid border transition-all duration-500 focus:border-primary dark:focus:border-primary focus:outline-0'
-                  />
-                </div>
-                <div className='mx-0 my-2.5 flex-1'>
-                  <label
-                    htmlFor='lname'
-                    className='pb-3 inline-block text-base'>
-                    Last Name
-                  </label>
-                  <input
-                    id='lname'
-                    type='text'
-                    name='lastname'
-                    value={formData.lastname}
-                    onChange={handleChange}
-                    placeholder='Doe'
-                    className='w-full text-base px-4 rounded-lg border-black/20 dark:border-white/20 py-2.5 border-solid border transition-all duration-500 focus:border-primary dark:focus:border-primary focus:outline-0'
-                  />
-                </div>
-              </div>
-              <div className='sm:flex gap-6 w-full'>
-                <div className='mx-0 my-2.5 flex-1'>
-                  <label
-                    htmlFor='email'
-                    className='pb-3 inline-block text-base'>
-                    Email Address
-                  </label>
-                  <input
-                    id='email'
-                    type='email'
-                    name='email'
-                    value={formData.email}
-                    onChange={handleChange}
-                    placeholder='john.doe@example.com'
-                    className='w-full text-base px-4 rounded-lg border-black/20 dark:border-white/20 py-2.5 border-solid border transition-all duration-500 focus:border-primary dark:focus:border-primary focus:outline-0'
-                  />
-                </div>
-                <div className='mx-0 my-2.5 flex-1'>
-                  <label
-                    htmlFor='Phnumber'
-                    className='pb-3 inline-block text-base'>
-                    Phone Number
-                  </label>
-                  <input
-                    id='Phnumber'
-                    type='tel'
-                    name='phnumber'
-                    placeholder='+1234567890'
-                    value={formData.phnumber}
-                    onChange={handleChange}
-                    className='w-full text-base px-4 py-2.5 rounded-lg border-black/20 dark:border-white/20 border-solid border transition-all duration-500 focus:border-primary dark:focus:border-primary focus:outline-0'
-                  />
-                </div>
-              </div>
-              <div className='w-full mx-0 my-2.5 flex-1'>
-                <label htmlFor='message' className='text-base inline-block'>
-                  Message
-                </label>
-                <textarea
-                  id='message'
-                  name='Message'
-                  value={formData.Message}
-                  onChange={handleChange}
-                  className='w-full mt-2 px-5 py-3 rounded-lg border-black/20 dark:border-white/20 border-solid border transition-all duration-500 focus:border-primary dark:focus:border-primary focus:outline-0'
-                  placeholder='Anything else you wanna communicate'></textarea>
-              </div>
-              <div className='mx-0 my-2.5 w-full'>
-                <button
-                  type='submit'
-                  disabled={!isFormValid || loader}
-                  className={`border leading-none px-6 text-lg font-medium py-4 rounded-lg 
-                    ${
-                      !isFormValid || loader
-                        ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
-                        : 'bg-primary border-primary text-white hover:bg-transparent hover:text-primary cursor-pointer'
-                    }`}>
-                  Submit
+          <div className='bg-gradient-to-r from-primary to-primary/80 dark:from-darkmode dark:to-darklight rounded-2xl px-8 md:px-16 py-16 md:py-20 text-center'>
+            <h2 className='text-white mb-6'>Ready to Get Started?</h2>
+            <p className='text-white/90 text-lg font-normal max-w-2xl mx-auto mb-12'>
+              Join thousands of customers and professionals already using ALL JOB MITRA. 
+              Find trusted services or start earning money today.
+            </p>
+            
+            {/* CTA Buttons */}
+            <div className='flex flex-col md:flex-row gap-4 md:gap-6 justify-center items-center flex-wrap'>
+              {/* Find Services Button */}
+              <Link href='/auth/signup?role=customer'>
+                <button className='flex items-center gap-2 px-8 md:px-12 py-4 font-semibold text-primary border-2 border-white bg-white dark:bg-white/10 dark:border-white/30 dark:text-white hover:bg-transparent hover:text-white transition-all duration-300 rounded-lg'>
+                  <Icon icon='mdi:magnify' className='text-xl' />
+                  Find Services
                 </button>
-              </div>
-            </form>
-          </div>
-          {showThanks && (
-            <div className='text-white bg-primary rounded-full px-4 text-lg mb-4.5 mt-1 absolute flex items-center gap-2'>
-              Thank you for contacting us! We will get back to you soon.
-              <div className='w-3 h-3 rounded-full animate-spin border-2 border-solid border-white border-t-transparent'></div>
+              </Link>
+
+              {/* Earn Money Button */}
+              <Link href='/auth/signup?role=worker'>
+                <button className='flex items-center gap-2 px-8 md:px-12 py-4 font-semibold text-white border-2 border-white bg-transparent hover:bg-white hover:text-primary transition-all duration-300 rounded-lg'>
+                  <Icon icon='mdi:briefcase' className='text-xl' />
+                  Earn Money
+                </button>
+              </Link>
+
+              {/* Sign In Button */}
+              <Link href='/auth/login'>
+                <button className='flex items-center gap-2 px-8 md:px-12 py-4 font-semibold text-primary bg-white/20 border-2 border-white/30 hover:bg-white/30 dark:text-white dark:bg-white/10 dark:border-white/50 dark:hover:bg-white/20 transition-all duration-300 rounded-lg'>
+                  <Icon icon='mdi:login' className='text-xl' />
+                  Sign In
+                </button>
+              </Link>
             </div>
-          )}
+
+            {/* Features List */}
+            <div className='mt-12 grid md:grid-cols-3 gap-6 max-w-3xl mx-auto'>
+              <div className='bg-white/10 dark:bg-white/5 rounded-lg p-4 backdrop-blur'>
+                <Icon icon='mdi:check-circle' className='text-3xl text-white mx-auto mb-2' />
+                <h5 className='text-white font-semibold mb-1'>100% Free</h5>
+                <p className='text-white/80 text-sm'>No membership fees to join</p>
+              </div>
+              <div className='bg-white/10 dark:bg-white/5 rounded-lg p-4 backdrop-blur'>
+                <Icon icon='mdi:shield-check' className='text-3xl text-white mx-auto mb-2' />
+                <h5 className='text-white font-semibold mb-1'>Verified Users</h5>
+                <p className='text-white/80 text-sm'>All professionals are verified</p>
+              </div>
+              <div className='bg-white/10 dark:bg-white/5 rounded-lg p-4 backdrop-blur'>
+                <Icon icon='mdi:phone' className='text-3xl text-white mx-auto mb-2' />
+                <h5 className='text-white font-semibold mb-1'>24/7 Support</h5>
+                <p className='text-white/80 text-sm'>Always here to help you</p>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </section>

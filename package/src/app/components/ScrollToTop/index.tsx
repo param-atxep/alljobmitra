@@ -33,10 +33,9 @@ export default function ScrollToTop() {
     <div className='fixed bottom-8 right-8 z-999'>
       <div className='flex items-center gap-2.5'>
         <Link
-          href={'/'}
-          target='_blank'
+          href='/#cta'
           className='bg-primary text-white hover:bg-primary/15 hover:text-primary text-sm font-medium px-4 py-3.5 leading-none rounded-lg text-nowrap'>
-          Download Now
+          Start Now
         </Link>
         {isVisible && (
           <div

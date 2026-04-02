@@ -130,9 +130,9 @@ const Header: React.FC = () => {
             />
           </button>
           <Link
-            href='/#contact'
+            href='/#cta'
             className='hidden xl:block px-4 py-2 bg-primary text-white rounded-lg outline-none hover:bg-transparent hover:text-primary border border-primary duration-500 text-base font-semibold'>
-            Contact Us
+            Get Started
           </Link>
           <button
             onClick={() => setNavbarOpen(!navbarOpen)}
@@ -193,12 +193,12 @@ const Header: React.FC = () => {
               />
             </div>
             <Link
-              href='/#contact'
+              href='/#cta'
               className='px-4 py-2 bg-primary text-white rounded-lg outline-none hover:bg-transparent hover:text-primary border border-primary duration-500 text-base font-semibold'
               onClick={() => {
                 setNavbarOpen(false)
               }}>
-              Contact Us
+              Get Started
             </Link>
           </div>
         </nav>

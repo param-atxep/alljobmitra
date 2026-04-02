@@ -46,31 +46,31 @@ const NavLinkData: NavLinkType[] = [
 
 const ProjectData: ProjectType[] = [
   {
-    coverImg: '/images/project/plumbing.webp',
+    coverImg: '/images/project/blogforge.webp',
     name: 'Plumbing Services',
   },
   {
-    coverImg: '/images/project/electrical.webp',
+    coverImg: '/images/project/gleamer.webp',
     name: 'Electrical Work',
   },
   {
-    coverImg: '/images/project/carpentry.webp',
+    coverImg: '/images/project/learnaxis.webp',
     name: 'Carpentry & Repair',
   },
   {
-    coverImg: '/images/project/cleaning.webp',
+    coverImg: '/images/project/studiova.webp',
     name: 'Cleaning Services',
   },
   {
-    coverImg: '/images/project/painting.webp',
+    coverImg: '/images/project/homely.webp',
     name: 'Painting & Renovation',
   },
   {
-    coverImg: '/images/project/ac-repair.webp',
+    coverImg: '/images/project/awake.webp',
     name: 'AC & Refrigeration',
   },
   {
-    coverImg: '/images/project/landscaping.webp',
+    coverImg: '/images/project/endeavor.webp',
     name: 'Landscaping',
   },
 ]
@@ -188,23 +188,23 @@ const PlanData: PlanType[] = [
 
 const CategoryData: CategoryType[] = [
   {
-    imgSrc: '/images/category/plumbing.webp',
+    imgSrc: '/images/category/webdev.webp',
     title: 'Plumbing',
   },
   {
-    imgSrc: '/images/category/electrical.webp',
+    imgSrc: '/images/category/logods.webp',
     title: 'Electrical',
   },
   {
-    imgSrc: '/images/category/carpentry.webp',
+    imgSrc: '/images/category/mobileapp.webp',
     title: 'Carpentry',
   },
   {
-    imgSrc: '/images/category/cleaning.webp',
+    imgSrc: '/images/category/contentwrite.webp',
     title: 'Cleaning',
   },
   {
-    imgSrc: '/images/category/painting.webp',
+    imgSrc: '/images/category/digitalmarket.webp',
     title: 'Painting',
   },
 ]
